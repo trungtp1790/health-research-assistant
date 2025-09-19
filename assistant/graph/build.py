@@ -1,4 +1,6 @@
-from typing import Dict
+"""
+LangGraph construction for the health research assistant.
+"""
 from langgraph.graph import StateGraph, END
 
 from .state import ResearchState
@@ -6,24 +8,27 @@ from .nodes import plan_node, research_node, write_node
 
 
 def build_research_graph(max_web: int = 5, max_pubmed: int = 5):
-	graph = StateGraph(ResearchState)
-
-	def _plan(state: Dict) -> Dict:
-		return plan_node(state)
-
-	def _research(state: Dict) -> Dict:
-		return research_node(state, max_web=max_web, max_pubmed=max_pubmed)
-
-	def _write(state: Dict) -> Dict:
-		return write_node(state)
-
-	graph.add_node("plan", _plan)
-	graph.add_node("research", _research)
-	graph.add_node("write", _write)
-
-	graph.set_entry_point("plan")
-	graph.add_edge("plan", "research")
-	graph.add_edge("research", "write")
-	graph.add_edge("write", END)
-
-	return graph.compile()
+    """
+    Build the research graph with configurable search limits.
+    
+    Args:
+        max_web: Maximum number of web search results
+        max_pubmed: Maximum number of PubMed search results
+        
+    Returns:
+        Compiled LangGraph instance
+    """
+    graph = StateGraph(ResearchState)
+    
+    # Add nodes
+    graph.add_node("plan", plan_node)
+    graph.add_node("research", lambda state: research_node(state, max_web, max_pubmed))
+    graph.add_node("write", write_node)
+    
+    # Define workflow
+    graph.set_entry_point("plan")
+    graph.add_edge("plan", "research")
+    graph.add_edge("research", "write")
+    graph.add_edge("write", END)
+    
+    return graph.compile()

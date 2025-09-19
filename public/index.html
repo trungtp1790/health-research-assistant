@@ -5,63 +5,576 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<title>Health Research Assistant</title>
 	<style>
-		body { font-family: system-ui, Arial, sans-serif; margin: 0; padding: 0; background:#f7f7f8; }
-		.container { max-width: 860px; margin: 0 auto; padding: 24px; }
-		h1 { font-size: 22px; }
-		#chat { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; height: 60vh; overflow: auto; }
-		.message { margin: 8px 0; }
-		.user { color: #2563eb; }
-		.assistant { color: #16a34a; }
-		.controls { display: flex; gap: 8px; margin-top: 12px; }
-		input, button { padding: 10px; border: 1px solid #e5e7eb; border-radius: 8px; }
-		input { flex: 1; }
+		* { margin: 0; padding: 0; box-sizing: border-box; }
+		body { 
+			font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+			background: #212121; 
+			color: #ffffff; 
+			height: 100vh; 
+			overflow: hidden;
+		}
+		
+		.app-container {
+			display: flex;
+			height: 100vh;
+		}
+		
+		/* Sidebar */
+		.sidebar {
+			width: 280px;
+			background: #171717;
+			border-right: 1px solid #2d2d2d;
+			display: flex;
+			flex-direction: column;
+			overflow-y: auto;
+		}
+		
+		.sidebar-header {
+			padding: 20px;
+			border-bottom: 1px solid #2d2d2d;
+		}
+		
+		.logo {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			margin-bottom: 20px;
+		}
+		
+		.logo-icon {
+			width: 32px;
+			height: 32px;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			border-radius: 8px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: bold;
+			font-size: 16px;
+		}
+		
+		.logo-text {
+			font-size: 18px;
+			font-weight: 600;
+		}
+		
+		.sidebar-section {
+			margin-bottom: 24px;
+		}
+		
+		.sidebar-title {
+			font-size: 12px;
+			color: #8e8e93;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			margin-bottom: 12px;
+			padding: 0 20px;
+		}
+		
+		.sidebar-item {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			padding: 12px 20px;
+			color: #ffffff;
+			text-decoration: none;
+			border-radius: 0;
+			transition: background-color 0.2s;
+			cursor: pointer;
+		}
+		
+		.sidebar-item:hover {
+			background: #2d2d2d;
+		}
+		
+		.sidebar-item.active {
+			background: #2d2d2d;
+		}
+		
+		.sidebar-icon {
+			width: 20px;
+			height: 20px;
+			opacity: 0.7;
+		}
+		
+		.chat-list {
+			flex: 1;
+			overflow-y: auto;
+		}
+		
+		.chat-item {
+			padding: 12px 20px;
+			border-bottom: 1px solid #2d2d2d;
+			cursor: pointer;
+			transition: background-color 0.2s;
+		}
+		
+		.chat-item:hover {
+			background: #2d2d2d;
+		}
+		
+		.chat-item-title {
+			font-size: 14px;
+			color: #ffffff;
+			margin-bottom: 4px;
+		}
+		
+		.chat-item-preview {
+			font-size: 12px;
+			color: #8e8e93;
+		}
+		
+		/* Main Content */
+		.main-content {
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			background: #212121;
+		}
+		
+		.top-bar {
+			height: 60px;
+			background: #171717;
+			border-bottom: 1px solid #2d2d2d;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 0 24px;
+		}
+		
+		.model-selector {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			background: #2d2d2d;
+			padding: 8px 16px;
+			border-radius: 20px;
+			cursor: pointer;
+		}
+		
+		.model-text {
+			font-size: 14px;
+			font-weight: 500;
+		}
+		
+		.dropdown-arrow {
+			width: 16px;
+			height: 16px;
+			opacity: 0.7;
+		}
+		
+		.top-actions {
+			display: flex;
+			align-items: center;
+			gap: 16px;
+		}
+		
+		.action-icon {
+			width: 20px;
+			height: 20px;
+			opacity: 0.7;
+			cursor: pointer;
+		}
+		
+		/* Chat Area */
+		.chat-container {
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			overflow: hidden;
+		}
+		
+		.chat-messages {
+			flex: 1;
+			overflow-y: auto;
+			padding: 24px;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+		}
+		
+		.welcome-message {
+			text-align: center;
+			color: #ffffff;
+			font-size: 24px;
+			font-weight: 500;
+			margin-bottom: 16px;
+		}
+		
+		.message {
+			margin: 16px 0;
+			padding: 16px 20px;
+			border-radius: 12px;
+			max-width: 80%;
+			word-wrap: break-word;
+		}
+		
+		.message.user {
+			background: #2d2d2d;
+			margin-left: auto;
+			text-align: right;
+		}
+		
+		.message.assistant {
+			background: #1a1a1a;
+			margin-right: auto;
+		}
+		
+		.message-content {
+			font-size: 16px;
+			line-height: 1.5;
+		}
+		
+		/* Input Area */
+		.input-container {
+			padding: 24px;
+			background: #171717;
+			border-top: 1px solid #2d2d2d;
+		}
+		
+		.input-wrapper {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			background: #2d2d2d;
+			border-radius: 24px;
+			padding: 12px 20px;
+			border: 1px solid #3d3d3d;
+		}
+		
+		.attach-icon {
+			width: 20px;
+			height: 20px;
+			opacity: 0.7;
+			cursor: pointer;
+		}
+		
+		.message-input {
+			flex: 1;
+			background: transparent;
+			border: none;
+			outline: none;
+			color: #ffffff;
+			font-size: 16px;
+			padding: 8px 0;
+		}
+		
+		.message-input::placeholder {
+			color: #8e8e93;
+		}
+		
+		.voice-icon {
+			width: 20px;
+			height: 20px;
+			opacity: 0.7;
+			cursor: pointer;
+		}
+		
+		.send-button {
+			width: 32px;
+			height: 32px;
+			background: #10a37f;
+			border: none;
+			border-radius: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+			transition: background-color 0.2s;
+		}
+		
+		.send-button:hover {
+			background: #0d8a6b;
+		}
+		
+		.send-icon {
+			width: 16px;
+			height: 16px;
+			filter: brightness(0) invert(1);
+		}
+		
+		/* Session Input */
+		.session-input {
+			position: absolute;
+			top: 20px;
+			right: 20px;
+			background: #2d2d2d;
+			border: 1px solid #3d3d3d;
+			border-radius: 8px;
+			padding: 8px 12px;
+			color: #ffffff;
+			font-size: 12px;
+		}
+		
+		.session-input::placeholder {
+			color: #8e8e93;
+		}
+		
+		/* Loading Animation */
+		.loading {
+			display: inline-block;
+			width: 20px;
+			height: 20px;
+			border: 2px solid #3d3d3d;
+			border-radius: 50%;
+			border-top-color: #10a37f;
+			animation: spin 1s ease-in-out infinite;
+		}
+		
+		@keyframes spin {
+			to { transform: rotate(360deg); }
+		}
+		
+		/* Responsive */
+		@media (max-width: 768px) {
+			.sidebar {
+				width: 240px;
+			}
+			
+			.welcome-message {
+				font-size: 20px;
+			}
+			
+			.message {
+				max-width: 95%;
+			}
+		}
 	</style>
 </head>
 <body>
-	<div class="container">
-		<h1>Health Research Assistant</h1>
-		<div>
-			<label>Session: <input id="session" value="web-health" /></label>
+	<div class="app-container">
+		<!-- Sidebar -->
+		<div class="sidebar">
+			<div class="sidebar-header">
+				<div class="logo">
+					<div class="logo-icon">H</div>
+					<div class="logo-text">Health Assistant</div>
+				</div>
+			</div>
+			
+			<div class="sidebar-section">
+				<div class="sidebar-title">Tính năng</div>
+				<div class="sidebar-item active">
+					<svg class="sidebar-icon" viewBox="0 0 24 24" fill="currentColor">
+						<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+					</svg>
+					<span>Chat</span>
+				</div>
+				<div class="sidebar-item">
+					<svg class="sidebar-icon" viewBox="0 0 24 24" fill="currentColor">
+						<path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+					</svg>
+					<span>Tìm kiếm</span>
+				</div>
+				<div class="sidebar-item">
+					<svg class="sidebar-icon" viewBox="0 0 24 24" fill="currentColor">
+						<path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/>
+					</svg>
+					<span>Thư viện</span>
+				</div>
+			</div>
+			
+			<div class="sidebar-section">
+				<div class="sidebar-title">Đoạn chat gần đây</div>
+				<div class="chat-list" id="chatList">
+					<div class="chat-item">
+						<div class="chat-item-title">Tư vấn sức khỏe tim mạch</div>
+						<div class="chat-item-preview">Cách theo dõi huyết áp...</div>
+					</div>
+					<div class="chat-item">
+						<div class="chat-item-title">Chế độ ăn uống lành mạnh</div>
+						<div class="chat-item-preview">Thực phẩm tốt cho sức khỏe...</div>
+					</div>
+					<div class="chat-item">
+						<div class="chat-item-title">Tập luyện thể thao</div>
+						<div class="chat-item-preview">Bài tập phù hợp cho người cao tuổi...</div>
+					</div>
+				</div>
+			</div>
 		</div>
-		<div id="chat"></div>
-		<div class="controls">
-			<input id="message" placeholder="Nhập câu hỏi. Gõ 'exit' hoặc 'quit' để kết thúc." />
-			<button id="send">Gửi</button>
+		
+		<!-- Main Content -->
+		<div class="main-content">
+			<div class="top-bar">
+				<div class="model-selector">
+					<span class="model-text">Health Assistant</span>
+					<svg class="dropdown-arrow" viewBox="0 0 24 24" fill="currentColor">
+						<path d="M7 10l5 5 5-5z"/>
+					</svg>
+				</div>
+				<div class="top-actions">
+					<svg class="action-icon" viewBox="0 0 24 24" fill="currentColor">
+						<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+					</svg>
+					<svg class="action-icon" viewBox="0 0 24 24" fill="currentColor">
+						<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+					</svg>
+				</div>
+			</div>
+			
+			<div class="chat-container">
+				<div class="chat-messages" id="chatMessages">
+					<div class="welcome-message">Tôi có thể giúp gì cho bạn?</div>
+				</div>
+				
+				<div class="input-container">
+					<div class="input-wrapper">
+						<svg class="attach-icon" viewBox="0 0 24 24" fill="currentColor">
+							<path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/>
+						</svg>
+						<input type="text" class="message-input" id="messageInput" placeholder="Hỏi bất kỳ điều gì" />
+						<svg class="voice-icon" viewBox="0 0 24 24" fill="currentColor">
+							<path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
+						</svg>
+						<button class="send-button" id="sendButton">
+							<svg class="send-icon" viewBox="0 0 24 24" fill="currentColor">
+								<path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+							</svg>
+						</button>
+					</div>
+				</div>
+			</div>
 		</div>
+		
+		<!-- Session Input (Hidden) -->
+		<input type="text" class="session-input" id="sessionInput" placeholder="Session ID" value="web-health" />
 	</div>
 	<script>
-		const chat = document.getElementById('chat');
-		const msg = document.getElementById('message');
-		const sessionEl = document.getElementById('session');
-		const sendBtn = document.getElementById('send');
+		const chatMessages = document.getElementById('chatMessages');
+		const messageInput = document.getElementById('messageInput');
+		const sessionInput = document.getElementById('sessionInput');
+		const sendButton = document.getElementById('sendButton');
 
-		function add(role, content){
-			const div = document.createElement('div');
-			div.className = 'message ' + (role === 'user' ? 'user' : 'assistant');
-			div.textContent = (role === 'user' ? 'Bạn: ' : 'Trợ lý: ') + content;
-			chat.appendChild(div);
-			chat.scrollTop = chat.scrollHeight;
+		// Remove welcome message when first message is sent
+		let isFirstMessage = true;
+
+		function addMessage(role, content) {
+			// Remove welcome message on first user message
+			if (isFirstMessage && role === 'user') {
+				const welcomeMsg = chatMessages.querySelector('.welcome-message');
+				if (welcomeMsg) {
+					welcomeMsg.remove();
+				}
+				isFirstMessage = false;
+			}
+
+			const messageDiv = document.createElement('div');
+			messageDiv.className = 'message ' + role;
+			
+			const contentDiv = document.createElement('div');
+			contentDiv.className = 'message-content';
+			contentDiv.textContent = content;
+			
+			messageDiv.appendChild(contentDiv);
+			chatMessages.appendChild(messageDiv);
+			
+			// Scroll to bottom
+			chatMessages.scrollTop = chatMessages.scrollHeight;
 		}
 
-		async function send(){
-			const text = msg.value.trim();
-			if(!text) return;
-			add('user', text);
-			msg.value = '';
-			if(['exit','quit'].includes(text.toLowerCase())){
-				add('assistant', 'Tạm biệt!');
+		function showLoading() {
+			const loadingDiv = document.createElement('div');
+			loadingDiv.className = 'message assistant';
+			loadingDiv.id = 'loading-message';
+			
+			const loadingContent = document.createElement('div');
+			loadingContent.className = 'message-content';
+			loadingContent.innerHTML = '<div class="loading"></div> Đang xử lý...';
+			
+			loadingDiv.appendChild(loadingContent);
+			chatMessages.appendChild(loadingDiv);
+			chatMessages.scrollTop = chatMessages.scrollHeight;
+		}
+
+		function hideLoading() {
+			const loadingMsg = document.getElementById('loading-message');
+			if (loadingMsg) {
+				loadingMsg.remove();
+			}
+		}
+
+		async function sendMessage() {
+			const text = messageInput.value.trim();
+			if (!text) return;
+
+			// Add user message
+			addMessage('user', text);
+			messageInput.value = '';
+
+			// Check for exit commands
+			if (['exit', 'quit'].includes(text.toLowerCase())) {
+				addMessage('assistant', 'Tạm biệt! Cảm ơn bạn đã sử dụng Health Assistant.');
 				return;
 			}
-			const res = await fetch('/api/chat', {
-				method: 'POST', headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ session: sessionEl.value || 'web-health', message: text })
-			});
-			const data = await res.json();
-			add('assistant', data.answer || '(Không có nội dung)');
+
+			// Show loading
+			showLoading();
+
+			try {
+				const response = await fetch('/api/chat', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ 
+						session: sessionInput.value || 'web-health', 
+						message: text 
+					})
+				});
+
+				if (!response.ok) {
+					throw new Error('Network response was not ok');
+				}
+
+				const data = await response.json();
+				hideLoading();
+				addMessage('assistant', data.answer || '(Không có nội dung)');
+
+				// Update chat list with new conversation
+				updateChatList(text, data.answer);
+
+			} catch (error) {
+				hideLoading();
+				addMessage('assistant', 'Xin lỗi, đã có lỗi xảy ra. Vui lòng thử lại sau.');
+				console.error('Error:', error);
+			}
 		}
 
-		sendBtn.addEventListener('click', send);
-		msg.addEventListener('keydown', e=>{ if(e.key==='Enter'){ send(); }});
+		function updateChatList(userMessage, assistantMessage) {
+			const chatList = document.getElementById('chatList');
+			const chatItem = document.createElement('div');
+			chatItem.className = 'chat-item';
+			
+			const title = userMessage.length > 30 ? userMessage.substring(0, 30) + '...' : userMessage;
+			const preview = assistantMessage ? assistantMessage.substring(0, 50) + '...' : 'Đang xử lý...';
+			
+			chatItem.innerHTML = `
+				<div class="chat-item-title">${title}</div>
+				<div class="chat-item-preview">${preview}</div>
+			`;
+			
+			// Add to top of list
+			chatList.insertBefore(chatItem, chatList.firstChild);
+		}
+
+		// Event listeners
+		sendButton.addEventListener('click', sendMessage);
+		messageInput.addEventListener('keydown', (e) => {
+			if (e.key === 'Enter' && !e.shiftKey) {
+				e.preventDefault();
+				sendMessage();
+			}
+		});
+
+		// Focus input on load
+		messageInput.focus();
+
+		// Add some sample chat items functionality
+		document.querySelectorAll('.chat-item').forEach(item => {
+			item.addEventListener('click', () => {
+				// This could be expanded to load previous conversations
+				console.log('Chat item clicked:', item.querySelector('.chat-item-title').textContent);
+			});
+		});
 	</script>
 </body>
 </html>

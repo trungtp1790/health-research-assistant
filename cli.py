@@ -1,32 +1,61 @@
 """
 Command-line interface for the Health Research Assistant.
 """
+import os
+import asyncio
 import typer
+from typing import Optional, List
 from rich.console import Console
 from rich.panel import Panel
 from dotenv import load_dotenv
 
 from assistant.graph.build import build_research_graph
 from assistant.graph.state import ResearchState
-from assistant.tools.memory import JsonMemoryStore
 
 app = typer.Typer(add_completion=False, help="Health Research Assistant CLI")
 console = Console()
 
 
-def _run_chat(session: str, max_web: int, max_pubmed: int) -> None:
-    """Run the interactive chat session."""
+async def _run_chat(
+    session: str, 
+    max_web: int, 
+    max_pubmed: int, 
+    model: Optional[str] = None,
+    collection: str = "queries"
+) -> None:
+    """
+    Run the interactive chat session with improved error handling.
+    
+    Args:
+        session: Session/thread ID for conversation history
+        max_web: Maximum web search results
+        max_pubmed: Maximum PubMed search results
+        model: Optional model override
+        collection: LTM collection name
+    """
     load_dotenv()
     
+    # Validate environment
+    if not os.getenv("GOOGLE_GENERATIVE_AI_API_KEY"):
+        console.print("[red]Error: GOOGLE_GENERATIVE_AI_API_KEY not found in environment[/red]")
+        console.print("[yellow]Please set your API key in .env file[/yellow]")
+        return
+    
+    if not os.getenv("NCBI_EMAIL"):
+        console.print("[yellow]Warning: NCBI_EMAIL not set, PubMed search may fail[/yellow]")
+    
+    if model:
+        os.environ["GEMINI_MODEL"] = model
+    
     try:
-        graph = build_research_graph(max_web=max_web, max_pubmed=max_pubmed)
-        memory = JsonMemoryStore()
+        graph = build_research_graph(max_web=max_web, max_pubmed=max_pubmed, async_mode=True)
         
         console.print(Panel(
-            f"🏥 Health Research Assistant\n"
+            f"Health Research Assistant\n"
             f"Session: {session}\n"
             f"Web results: {max_web} | PubMed results: {max_pubmed}\n"
-            f"Type 'exit' or 'quit' to stop",
+            f"Model: {model or os.getenv('GEMINI_MODEL', 'gemini-2.5-flash')}\n"
+            f"Type 'exit', 'quit', or 'q' to stop",
             title="Welcome",
             border_style="green"
         ))
@@ -36,39 +65,69 @@ def _run_chat(session: str, max_web: int, max_pubmed: int) -> None:
                 user_input = console.input("\n[bold cyan]You:[/bold cyan] ").strip()
                 
                 if user_input.lower() in {"exit", "quit", "q"}:
-                    console.print("\n[green]Goodbye! 👋[/green]")
+                    console.print("\n[green]Goodbye![/green]")
                     break
                 
                 if not user_input:
                     continue
                 
-                # Save user message
-                memory.append(session, "user", user_input)
-                
                 # Create research state
                 state: ResearchState = {
-                    "question": user_input,
-                    "plan": "",
+                    "user_query": user_input,
+                    "messages": [("user", user_input)],
+                    "web_results": [],
+                    "pubmed_results": [],
                     "notes": [],
-                    "sources": [],
-                    "draft": "",
-                    "final": "",
                     "citations": [],
-                    "history": memory.load(session),
+                    "profile_id": session,
+                    "collection": collection,
+                    "sub_queries": [],
+                    "current_sub_query": user_input,
+                    "max_words": 160
                 }
                 
-                # Process with graph
-                console.print("[yellow]🔍 Researching...[/yellow]")
-                result = graph.invoke(state)
+                # Process with graph using async invoke
+                console.print("[yellow]Researching...[/yellow]")
+                result = await graph.ainvoke(state, config={"configurable": {"thread_id": session}})
                 
-                # Get response
-                answer = result.get("final") or result.get("draft") or "Sorry, I couldn't generate a response."
+                # Get response from messages - handle different message formats
+                messages = result.get("messages", [])
+                answer = "Sorry, I couldn't generate a response."
+                
+                # Convert messages to pairs (same logic as API)
+                def _to_pairs(msgs) -> List[List[str]]:
+                    pairs = []
+                    for m in msgs or []:
+                        try:
+                            if isinstance(m, (list, tuple)) and len(m) >= 2:
+                                role, content = m[0], m[1]
+                            elif isinstance(m, dict):
+                                role = m.get("type") or m.get("role") or "assistant"
+                                content = m.get("content", "")
+                            else:
+                                # LangChain BaseMessage
+                                role = getattr(m, "type", None) or getattr(m, "role", None) or "assistant"
+                                content = getattr(m, "content", "")
+                            pairs.append([role, content])
+                        except Exception:
+                            continue
+                    return pairs
+                
+                messages_pairs = _to_pairs(messages)
+                for role, content in reversed(messages_pairs):
+                    if role == "assistant":
+                        answer = content
+                        break
                 
                 # Display response
-                console.print(f"\n[bold green]Assistant:[/bold green] {answer}")
+                console.print(Panel(answer, title="Assistant", border_style="cyan"))
                 
-                # Save assistant response
-                memory.append(session, "assistant", answer)
+                # Display citations
+                citations = result.get("citations", [])
+                if citations:
+                    console.print("\n[bold]References:[/bold]")
+                    for i, c in enumerate(citations[:10], start=1):
+                        console.print(f"[dim][{i}] {c.get('title') or c.get('url')}[/dim]")
                 
             except KeyboardInterrupt:
                 console.print("\n[yellow]Interrupted by user[/yellow]")
@@ -82,26 +141,16 @@ def _run_chat(session: str, max_web: int, max_pubmed: int) -> None:
         console.print("[yellow]Please check your environment variables and try again[/yellow]")
 
 
-@app.callback(invoke_without_command=True)
+@app.command()
 def main(
-    ctx: typer.Context,
-    session: str = typer.Option("default", "--session", "-s", help="Session name for conversation history"),
-    max_web: int = typer.Option(5, "--max-web", "-w", help="Maximum web search results"),
-    max_pubmed: int = typer.Option(5, "--max-pubmed", "-p", help="Maximum PubMed search results"),
+    session: str = typer.Option("cli", help="Session/thread id"),
+    max_web: int = typer.Option(5, help="Max web results"),
+    max_pubmed: int = typer.Option(5, help="Max PubMed results"),
+    model: Optional[str] = typer.Option(None, help="Override model (e.g., gemini-2.5-flash)"),
+    collection: str = typer.Option("queries", help="LTM collection name"),
 ):
-    """Health Research Assistant - AI-powered health information research tool."""
-    if ctx.invoked_subcommand is None:
-        _run_chat(session=session, max_web=max_web, max_pubmed=max_pubmed)
-
-
-@app.command("chat")
-def chat(
-    session: str = typer.Option("default", "--session", "-s", help="Session name for conversation history"),
-    max_web: int = typer.Option(5, "--max-web", "-w", help="Maximum web search results"),
-    max_pubmed: int = typer.Option(5, "--max-pubmed", "-p", help="Maximum PubMed search results"),
-):
-    """Start an interactive chat session."""
-    _run_chat(session=session, max_web=max_web, max_pubmed=max_pubmed)
+    """Start interactive chat."""
+    asyncio.run(_run_chat(session=session, max_web=max_web, max_pubmed=max_pubmed, model=model, collection=collection))
 
 
 @app.command("draw-graph")

@@ -15,7 +15,7 @@ def get_default_llm() -> ChatGoogleGenerativeAI:
     Raises:
         ValueError: If API key is not found
     """
-    model = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     api_key = os.getenv("GOOGLE_GENERATIVE_AI_API_KEY") or os.getenv("GEMINI_API_KEY")
     
     if not api_key:

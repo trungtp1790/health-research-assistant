@@ -1,580 +1,399 @@
 <!doctype html>
-<html lang="vi">
-<head>
-	<meta charset="utf-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1" />
-	<title>Health Research Assistant</title>
-	<style>
-		* { margin: 0; padding: 0; box-sizing: border-box; }
-		body { 
-			font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
-			background: #212121; 
-			color: #ffffff; 
-			height: 100vh; 
-			overflow: hidden;
-		}
-		
-		.app-container {
-			display: flex;
-			height: 100vh;
-		}
-		
-		/* Sidebar */
-		.sidebar {
-			width: 280px;
-			background: #171717;
-			border-right: 1px solid #2d2d2d;
-			display: flex;
-			flex-direction: column;
-			overflow-y: auto;
-		}
-		
-		.sidebar-header {
-			padding: 20px;
-			border-bottom: 1px solid #2d2d2d;
-		}
-		
-		.logo {
-			display: flex;
-			align-items: center;
-			gap: 12px;
-			margin-bottom: 20px;
-		}
-		
-		.logo-icon {
-			width: 32px;
-			height: 32px;
-			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-			border-radius: 8px;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			font-weight: bold;
-			font-size: 16px;
-		}
-		
-		.logo-text {
-			font-size: 18px;
-			font-weight: 600;
-		}
-		
-		.sidebar-section {
-			margin-bottom: 24px;
-		}
-		
-		.sidebar-title {
-			font-size: 12px;
-			color: #8e8e93;
-			text-transform: uppercase;
-			letter-spacing: 0.5px;
-			margin-bottom: 12px;
-			padding: 0 20px;
-		}
-		
-		.sidebar-item {
-			display: flex;
-			align-items: center;
-			gap: 12px;
-			padding: 12px 20px;
-			color: #ffffff;
-			text-decoration: none;
-			border-radius: 0;
-			transition: background-color 0.2s;
-			cursor: pointer;
-		}
-		
-		.sidebar-item:hover {
-			background: #2d2d2d;
-		}
-		
-		.sidebar-item.active {
-			background: #2d2d2d;
-		}
-		
-		.sidebar-icon {
-			width: 20px;
-			height: 20px;
-			opacity: 0.7;
-		}
-		
-		.chat-list {
-			flex: 1;
-			overflow-y: auto;
-		}
-		
-		.chat-item {
-			padding: 12px 20px;
-			border-bottom: 1px solid #2d2d2d;
-			cursor: pointer;
-			transition: background-color 0.2s;
-		}
-		
-		.chat-item:hover {
-			background: #2d2d2d;
-		}
-		
-		.chat-item-title {
-			font-size: 14px;
-			color: #ffffff;
-			margin-bottom: 4px;
-		}
-		
-		.chat-item-preview {
-			font-size: 12px;
-			color: #8e8e93;
-		}
-		
-		/* Main Content */
-		.main-content {
-			flex: 1;
-			display: flex;
-			flex-direction: column;
-			background: #212121;
-		}
-		
-		.top-bar {
-			height: 60px;
-			background: #171717;
-			border-bottom: 1px solid #2d2d2d;
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			padding: 0 24px;
-		}
-		
-		.model-selector {
-			display: flex;
-			align-items: center;
-			gap: 8px;
-			background: #2d2d2d;
-			padding: 8px 16px;
-			border-radius: 20px;
-			cursor: pointer;
-		}
-		
-		.model-text {
-			font-size: 14px;
-			font-weight: 500;
-		}
-		
-		.dropdown-arrow {
-			width: 16px;
-			height: 16px;
-			opacity: 0.7;
-		}
-		
-		.top-actions {
-			display: flex;
-			align-items: center;
-			gap: 16px;
-		}
-		
-		.action-icon {
-			width: 20px;
-			height: 20px;
-			opacity: 0.7;
-			cursor: pointer;
-		}
-		
-		/* Chat Area */
-		.chat-container {
-			flex: 1;
-			display: flex;
-			flex-direction: column;
-			overflow: hidden;
-		}
-		
-		.chat-messages {
-			flex: 1;
-			overflow-y: auto;
-			padding: 24px;
-			display: flex;
-			flex-direction: column;
-			justify-content: center;
-			align-items: center;
-		}
-		
-		.welcome-message {
-			text-align: center;
-			color: #ffffff;
-			font-size: 24px;
-			font-weight: 500;
-			margin-bottom: 16px;
-		}
-		
-		.message {
-			margin: 16px 0;
-			padding: 16px 20px;
-			border-radius: 12px;
-			max-width: 80%;
-			word-wrap: break-word;
-		}
-		
-		.message.user {
-			background: #2d2d2d;
-			margin-left: auto;
-			text-align: right;
-		}
-		
-		.message.assistant {
-			background: #1a1a1a;
-			margin-right: auto;
-		}
-		
-		.message-content {
-			font-size: 16px;
-			line-height: 1.5;
-		}
-		
-		/* Input Area */
-		.input-container {
-			padding: 24px;
-			background: #171717;
-			border-top: 1px solid #2d2d2d;
-		}
-		
-		.input-wrapper {
-			display: flex;
-			align-items: center;
-			gap: 12px;
-			background: #2d2d2d;
-			border-radius: 24px;
-			padding: 12px 20px;
-			border: 1px solid #3d3d3d;
-		}
-		
-		.attach-icon {
-			width: 20px;
-			height: 20px;
-			opacity: 0.7;
-			cursor: pointer;
-		}
-		
-		.message-input {
-			flex: 1;
-			background: transparent;
-			border: none;
-			outline: none;
-			color: #ffffff;
-			font-size: 16px;
-			padding: 8px 0;
-		}
-		
-		.message-input::placeholder {
-			color: #8e8e93;
-		}
-		
-		.voice-icon {
-			width: 20px;
-			height: 20px;
-			opacity: 0.7;
-			cursor: pointer;
-		}
-		
-		.send-button {
-			width: 32px;
-			height: 32px;
-			background: #10a37f;
-			border: none;
-			border-radius: 50%;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			cursor: pointer;
-			transition: background-color 0.2s;
-		}
-		
-		.send-button:hover {
-			background: #0d8a6b;
-		}
-		
-		.send-icon {
-			width: 16px;
-			height: 16px;
-			filter: brightness(0) invert(1);
-		}
-		
-		/* Session Input */
-		.session-input {
-			position: absolute;
-			top: 20px;
-			right: 20px;
-			background: #2d2d2d;
-			border: 1px solid #3d3d3d;
-			border-radius: 8px;
-			padding: 8px 12px;
-			color: #ffffff;
-			font-size: 12px;
-		}
-		
-		.session-input::placeholder {
-			color: #8e8e93;
-		}
-		
-		/* Loading Animation */
-		.loading {
-			display: inline-block;
-			width: 20px;
-			height: 20px;
-			border: 2px solid #3d3d3d;
-			border-radius: 50%;
-			border-top-color: #10a37f;
-			animation: spin 1s ease-in-out infinite;
-		}
-		
-		@keyframes spin {
-			to { transform: rotate(360deg); }
-		}
-		
-		/* Responsive */
-		@media (max-width: 768px) {
-			.sidebar {
-				width: 240px;
-			}
-			
-			.welcome-message {
-				font-size: 20px;
-			}
-			
-			.message {
-				max-width: 95%;
-			}
-		}
-	</style>
-</head>
-<body>
-	<div class="app-container">
-		<!-- Sidebar -->
-		<div class="sidebar">
-			<div class="sidebar-header">
-				<div class="logo">
-					<div class="logo-icon">H</div>
-					<div class="logo-text">Health Assistant</div>
-				</div>
-			</div>
-			
-			<div class="sidebar-section">
-				<div class="sidebar-title">Tính năng</div>
-				<div class="sidebar-item active">
-					<svg class="sidebar-icon" viewBox="0 0 24 24" fill="currentColor">
-						<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-					</svg>
-					<span>Chat</span>
-				</div>
-				<div class="sidebar-item">
-					<svg class="sidebar-icon" viewBox="0 0 24 24" fill="currentColor">
-						<path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
-					</svg>
-					<span>Tìm kiếm</span>
-				</div>
-				<div class="sidebar-item">
-					<svg class="sidebar-icon" viewBox="0 0 24 24" fill="currentColor">
-						<path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/>
-					</svg>
-					<span>Thư viện</span>
-				</div>
-			</div>
-			
-			<div class="sidebar-section">
-				<div class="sidebar-title">Đoạn chat gần đây</div>
-				<div class="chat-list" id="chatList">
-					<div class="chat-item">
-						<div class="chat-item-title">Tư vấn sức khỏe tim mạch</div>
-						<div class="chat-item-preview">Cách theo dõi huyết áp...</div>
-					</div>
-					<div class="chat-item">
-						<div class="chat-item-title">Chế độ ăn uống lành mạnh</div>
-						<div class="chat-item-preview">Thực phẩm tốt cho sức khỏe...</div>
-					</div>
-					<div class="chat-item">
-						<div class="chat-item-title">Tập luyện thể thao</div>
-						<div class="chat-item-preview">Bài tập phù hợp cho người cao tuổi...</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		
-		<!-- Main Content -->
-		<div class="main-content">
-			<div class="top-bar">
-				<div class="model-selector">
-					<span class="model-text">Health Assistant</span>
-					<svg class="dropdown-arrow" viewBox="0 0 24 24" fill="currentColor">
-						<path d="M7 10l5 5 5-5z"/>
-					</svg>
-				</div>
-				<div class="top-actions">
-					<svg class="action-icon" viewBox="0 0 24 24" fill="currentColor">
-						<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-					</svg>
-					<svg class="action-icon" viewBox="0 0 24 24" fill="currentColor">
-						<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-					</svg>
-				</div>
-			</div>
-			
-			<div class="chat-container">
-				<div class="chat-messages" id="chatMessages">
-					<div class="welcome-message">Tôi có thể giúp gì cho bạn?</div>
-				</div>
-				
-				<div class="input-container">
-					<div class="input-wrapper">
-						<svg class="attach-icon" viewBox="0 0 24 24" fill="currentColor">
-							<path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/>
-						</svg>
-						<input type="text" class="message-input" id="messageInput" placeholder="Hỏi bất kỳ điều gì" />
-						<svg class="voice-icon" viewBox="0 0 24 24" fill="currentColor">
-							<path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
-						</svg>
-						<button class="send-button" id="sendButton">
-							<svg class="send-icon" viewBox="0 0 24 24" fill="currentColor">
-								<path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-							</svg>
-						</button>
-					</div>
-				</div>
-			</div>
-		</div>
-		
-		<!-- Session Input (Hidden) -->
-		<input type="text" class="session-input" id="sessionInput" placeholder="Session ID" value="web-health" />
-	</div>
-	<script>
-		const chatMessages = document.getElementById('chatMessages');
-		const messageInput = document.getElementById('messageInput');
-		const sessionInput = document.getElementById('sessionInput');
-		const sendButton = document.getElementById('sendButton');
+<html lang="vi" class="h-full">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Health Research Assistant</title>
+    <script>
+      (function(){
+        try{
+          const stored = localStorage.getItem('hra_theme');
+          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const isDark = stored ? stored === 'dark' : prefersDark;
+          if (isDark) { document.documentElement.classList.add('dark'); }
+          else { document.documentElement.classList.remove('dark'); }
+        }catch(e){ /* ignore */ }
+      })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode:'class', theme:{ extend:{ colors:{ brand:{ DEFAULT:'#10a37f' } } } } };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+      #messages { scroll-behavior: smooth; }
+      .msg article pre { position:relative; padding:12px; border-radius:12px; overflow:auto; }
+      html.dark .msg article pre { background:#0b1020; color:#e6edf3; }
+      html:not(.dark) .msg article pre { background:#f5f7ff; color:#0b1020; }
+      .copy-btn { position:absolute; top:8px; right:8px; font-size:12px; }
+      .shadow-soft { box-shadow: 0 1px 0 rgba(255,255,255,0.05) inset, 0 0 0 1px rgba(255,255,255,0.04); }
+      .tl-step .dot { width:18px; height:18px; border-radius:9999px; display:inline-flex; align-items:center; justify-content:center; }
+      .tl-step.pending .dot { background:#334155; }
+      .tl-step.active .dot { background:#10a37f; }
+      .tl-step.done .dot { background:#16a34a; }
+      .tl-step.error .dot { background:#ef4444; }
+      .tl-step .lbl { color:#94a3b8; }
+      .tl-step.active .lbl { color:#e5e7eb; }
+      .tl-step.done .lbl { color:#a7f3d0; }
+    </style>
+  </head>
+  <body class="h-full text-gray-900 dark:text-gray-100">
+    <div class="h-screen flex bg-white dark:bg-[#0b0f19]">
+      <!-- Sidebar -->
+      <aside id="sidebar" class="hidden md:flex w-72 flex-col bg-white dark:bg-[#0d1117] border-r border-gray-200 dark:border-gray-800">
+        <div class="p-3 border-b border-gray-800">
+          <button id="newChat" class="w-full inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 bg-brand text-white hover:opacity-90">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            Cuộc trò chuyện mới
+          </button>
+        </div>
+        <div class="px-3 py-2 text-xs text-gray-400 flex items-center justify-between">
+          <span>Phiên gần đây</span>
+          <button id="clearHistory" class="px-2 py-1 rounded bg-gray-800 text-gray-300 hover:bg-gray-700">Xóa</button>
+        </div>
+        <nav id="history" class="flex-1 overflow-auto p-2 space-y-1">
+          <div id="historyLoading" class="text-xs text-gray-500 text-center py-2">Đang tải...</div>
+        </nav>
+        <div class="p-3 border-t border-gray-800 text-sm text-gray-300 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 bg-emerald-400 rounded-full"></span>
+              <span id="status">Rảnh</span>
+            </div>
+            <button id="themeToggle" class="px-2 py-1 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700">Tối/ Sáng</button>
+          </div>
+          <div>
+             <label class="text-xs text-gray-400">Model</label>
+             <select id="modelSel" class="mt-1 w-full bg-[#0b1120] border border-gray-800 rounded-lg px-2 py-1 text-sm">
+               <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash</option>
+               <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+               <option value="gemini-2.0-pro">Gemini 2.0 Pro</option>
+             </select>
+          </div>
+          <div>
+             <label class="text-xs text-gray-400">Độ dài câu trả lời</label>
+             <select id="lenSel" class="mt-1 w-full bg-[#0b1120] border border-gray-800 rounded-lg px-2 py-1 text-sm">
+               <option value="80">Ngắn</option>
+               <option value="160" selected>Chuẩn</option>
+               <option value="320">Mở rộng</option>
+             </select>
+          </div>
+        </div>
+      </aside>
 
-		// Remove welcome message when first message is sent
-		let isFirstMessage = true;
+      <!-- Main area -->
+      <main class="flex-1 flex flex-col min-w-0">
+        <!-- Top bar -->
+        <header class="h-12 md:h-14 flex items-center justify-between px-3 md:px-6 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0d1117]">
+          <div class="flex items-center gap-2">
+            <button id="sidebarBtn" class="md:hidden p-2 rounded-lg hover:bg-gray-800" title="Mở menu">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+            </button>
+            <div class="font-medium">Trợ lý nghiên cứu y khoa</div>
+          </div>
+          <div class="flex items-center gap-3 text-xs text-gray-400">
+            <a href="/api/health" class="hover:text-gray-200">Health</a>
+          </div>
+        </header>
 
-		function addMessage(role, content) {
-			// Remove welcome message on first user message
-			if (isFirstMessage && role === 'user') {
-				const welcomeMsg = chatMessages.querySelector('.welcome-message');
-				if (welcomeMsg) {
-					welcomeMsg.remove();
-				}
-				isFirstMessage = false;
-			}
+        <!-- Timeline -->
+        <div class="border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#0c121e]">
+          <ol id="timelineSteps" class="mx-auto max-w-3xl px-4 md:px-6 py-2 flex items-center gap-5 text-xs">
+            <li class="tl-step pending flex items-center gap-2" data-step="plan"><span class="dot"></span><span class="lbl">Plan</span></li>
+            <li class="tl-step pending flex items-center gap-2" data-step="web"><span class="dot"></span><span class="lbl">Web</span></li>
+            <li class="tl-step pending flex items-center gap-2" data-step="pubmed"><span class="dot"></span><span class="lbl">PubMed</span></li>
+            <li class="tl-step pending flex items-center gap-2" data-step="extract_facts"><span class="dot"></span><span class="lbl">Facts</span></li>
+            <li class="tl-step pending flex items-center gap-2" data-step="synthesize"><span class="dot"></span><span class="lbl">Synthesize</span></li>
+          </ol>
+        </div>
 
-			const messageDiv = document.createElement('div');
-			messageDiv.className = 'message ' + role;
-			
-			const contentDiv = document.createElement('div');
-			contentDiv.className = 'message-content';
-			contentDiv.textContent = content;
-			
-			messageDiv.appendChild(contentDiv);
-			chatMessages.appendChild(messageDiv);
-			
-			// Scroll to bottom
-			chatMessages.scrollTop = chatMessages.scrollHeight;
-		}
+        <!-- Messages -->
+        <section id="messages" class="flex-1 overflow-auto">
+          <div id="msgWrap" class="mx-auto max-w-3xl px-4 md:px-6 py-6 space-y-6">
+            <div id="emptyState" class="text-center text-gray-500 dark:text-gray-400 mt-16">
+              <h1 class="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-3">Xin chào 👋</h1>
+              <p class="mb-6">Hỏi về chủ đề y khoa của bạn. Ví dụ: “Khuyến cáo mới nhất cho T2D ở người cao tuổi?”</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <button class="p-3 rounded-xl bg-white dark:bg-[#0d1117] border border-gray-200 dark:border-gray-800 text-left hover:border-gray-300 dark:hover:border-gray-700 shadow-soft">Tóm tắt meta-analysis vitamin D & gãy xương</button>
+                <button class="p-3 rounded-xl bg-white dark:bg-[#0d1117] border border-gray-200 dark:border-gray-800 text-left hover:border-gray-300 dark:hover:border-gray-700 shadow-soft">GLP‑1 RA vs SGLT2i cho T2D kèm CKD</button>
+              </div>
+            </div>
+          </div>
+        </section>
 
-		function showLoading() {
-			const loadingDiv = document.createElement('div');
-			loadingDiv.className = 'message assistant';
-			loadingDiv.id = 'loading-message';
-			
-			const loadingContent = document.createElement('div');
-			loadingContent.className = 'message-content';
-			loadingContent.innerHTML = '<div class="loading"></div> Đang xử lý...';
-			
-			loadingDiv.appendChild(loadingContent);
-			chatMessages.appendChild(loadingDiv);
-			chatMessages.scrollTop = chatMessages.scrollHeight;
-		}
+        <!-- Composer -->
+        <footer class="border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0d1117]">
+          <div class="max-w-3xl mx-auto px-3 md:px-6 py-3">
+            <form id="chatForm" class="relative">
+              <div class="flex items-end gap-2">
+                <textarea id="prompt" rows="1" placeholder="Nhập câu hỏi và nhấn Enter… (Shift+Enter xuống dòng)" class="flex-1 resize-none rounded-2xl bg-white dark:bg-[#0b1120] text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 border border-gray-300 dark:border-gray-800 focus:outline-none focus:ring-2 focus:ring-brand px-4 py-3"></textarea>
+                <button id="stopBtn" type="button" class="hidden px-3 py-3 rounded-xl bg-gray-800 text-gray-200 hover:bg-gray-700">Dừng</button>
+                <button id="sendBtn" type="submit" class="rounded-xl bg-brand text-white px-4 py-3 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                  <svg id="sendIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 12L3 5l18 7-18 7 3-7zm0 0h7"/></svg>
+                  <svg id="spinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>
+                </button>
+              </div>
+              <div class="flex items-center justify-between mt-2 text-xs text-gray-500">
+                <span>Lưu ý: Nội dung chỉ nhằm mục đích nghiên cứu, không thay thế tư vấn y khoa.</span>
+                <span id="tokenInfo" class="hidden">…</span>
+              </div>
+            </form>
+          </div>
+        </footer>
+      </main>
 
-		function hideLoading() {
-			const loadingMsg = document.getElementById('loading-message');
-			if (loadingMsg) {
-				loadingMsg.remove();
-			}
-		}
+      <button id="toBottom" class="hidden fixed bottom-24 right-6 z-40 rounded-full bg-gray-200/90 hover:bg-gray-300 dark:bg-gray-800/80 dark:hover:bg-gray-700 p-2 border border-gray-300 dark:border-gray-700" title="Xuống cuối">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-200" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+      </button>
+    </div>
 
-		async function sendMessage() {
-			const text = messageInput.value.trim();
-			if (!text) return;
+    <template id="msgTemplate">
+      <div class="msg flex gap-3">
+        <div class="shrink-0 w-9 h-9 rounded-full bg-gray-100 dark:bg-[#0d1117] border border-gray-300 dark:border-gray-700 flex items-center justify-center"></div>
+        <div class="flex-1 min-w-0">
+          <article class="prose dark:prose-invert max-w-none leading-relaxed"></article>
+          <div class="mt-3 text-xs text-gray-400 space-y-1" data-citations></div>
+          <div class="mt-2 flex items-center gap-2 opacity-70">
+            <button class="btn-copy px-2 py-1 rounded-md bg-gray-100 hover:bg-gray-200 text-gray-800 dark:bg-gray-800 dark:hover:bg-gray-700 dark:text-gray-200 text-xs">Copy</button>
+            <button class="btn-regenerate px-2 py-1 rounded-md bg-gray-100 hover:bg-gray-200 text-gray-800 dark:bg-gray-800 dark:hover:bg-gray-700 dark:text-gray-200 text-xs hidden">Regenerate</button>
+          </div>
+        </div>
+      </div>
+    </template>
 
-			// Add user message
-			addMessage('user', text);
-			messageInput.value = '';
+    <script>
+      let session = localStorage.getItem('hra_session') || ('demo-' + Math.random().toString(36).slice(2, 8));
+      localStorage.setItem('hra_session', session);
+      let sending = false, controller = null, lastUserQuery = '';
+      const wrap = document.getElementById('msgWrap');
+      const messagesEl = document.getElementById('messages');
+      const emptyStateTpl = document.getElementById('emptyState');
+      const statusEl = document.getElementById('status');
+      const tokenInfo = document.getElementById('tokenInfo');
+      const modelSel = document.getElementById('modelSel');
+      const sendBtn = document.getElementById('sendBtn');
 
-			// Check for exit commands
-			if (['exit', 'quit'].includes(text.toLowerCase())) {
-				addMessage('assistant', 'Tạm biệt! Cảm ơn bạn đã sử dụng Health Assistant.');
-				return;
-			}
+      // Theme toggle
+      document.getElementById('themeToggle').addEventListener('click', ()=>{
+        const root = document.documentElement;
+        const willBeDark = !root.classList.contains('dark');
+        root.classList.toggle('dark');
+        try { localStorage.setItem('hra_theme', willBeDark ? 'dark' : 'light'); } catch(e){}
+      });
 
-			// Show loading
-			showLoading();
+      // Sidebar toggle mobile
+      document.getElementById('sidebarBtn')?.addEventListener('click', () => {
+        const sb = document.getElementById('sidebar');
+        sb.classList.toggle('hidden'); sb.classList.toggle('absolute'); sb.classList.toggle('z-50'); sb.classList.toggle('h-full');
+      });
 
-			try {
-				const response = await fetch('/api/chat', {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ 
-						session: sessionInput.value || 'web-health', 
-						message: text 
-					})
-				});
+      document.getElementById('newChat')?.addEventListener('click', () => {
+        session = 'demo-' + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem('hra_session', session);
+        wrap.innerHTML = '';
+        const fresh = emptyStateTpl.cloneNode(true); fresh.id = 'emptyState';
+        wrap.appendChild(fresh);
+        messagesEl.scrollTop = 0;
+        loadHistory(); // Reload history for new session
+      });
 
-				if (!response.ok) {
-					throw new Error('Network response was not ok');
-				}
+      // Restore saved model selection
+      const savedModel = localStorage.getItem('hra_model');
+      if (savedModel && document.getElementById('modelSel')) {
+        document.getElementById('modelSel').value = savedModel;
+      }
+      document.getElementById('modelSel')?.addEventListener('change', ()=>{
+        localStorage.setItem('hra_model', document.getElementById('modelSel').value);
+      });
 
-				const data = await response.json();
-				hideLoading();
-				addMessage('assistant', data.answer || '(Không có nội dung)');
+      // Restore saved length selection
+      const lenSel = document.getElementById('lenSel');
+      const savedLen = localStorage.getItem('hra_len');
+      if (savedLen && lenSel) { lenSel.value = savedLen; }
+      lenSel?.addEventListener('change', ()=>{ localStorage.setItem('hra_len', lenSel.value); });
 
-				// Update chat list with new conversation
-				updateChatList(text, data.answer);
+      // Load conversation history
+      async function loadHistory() {
+        const historyEl = document.getElementById('history');
+        const loadingEl = document.getElementById('historyLoading');
+        try {
+          const resp = await fetch(`/api/conversations/${session}`);
+          const data = await resp.json();
+          loadingEl.style.display = 'none';
+          
+          if (data.conversations && data.conversations.length > 0) {
+            historyEl.innerHTML = '';
+            data.conversations.forEach(dayGroup => {
+              const dayDiv = document.createElement('div');
+              dayDiv.className = 'mb-3';
+              dayDiv.innerHTML = `
+                <div class="text-xs text-gray-500 mb-2 px-2">${dayGroup.date}</div>
+                <div class="space-y-1">
+                  ${dayGroup.conversations.map(conv => `
+                    <button class="w-full text-left p-2 rounded-lg hover:bg-gray-800 text-xs text-gray-300 conversation-item" data-query="${conv.query}">
+                      <div class="font-medium truncate">${conv.query}</div>
+                      <div class="text-gray-500 truncate mt-1">${conv.answer}</div>
+                    </button>
+                  `).join('')}
+                </div>
+              `;
+              historyEl.appendChild(dayDiv);
+            });
+            
+            // Add click handlers for conversation items
+            historyEl.querySelectorAll('.conversation-item').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const query = btn.dataset.query;
+                if (query) {
+                  document.getElementById('prompt').value = query;
+                  document.getElementById('chatForm').requestSubmit();
+                }
+              });
+            });
+          } else {
+            historyEl.innerHTML = '<div class="text-xs text-gray-500 text-center py-2">Chưa có cuộc trò chuyện nào</div>';
+          }
+        } catch (err) {
+          loadingEl.textContent = 'Lỗi tải lịch sử';
+          console.error('Failed to load history:', err);
+        }
+      }
 
-			} catch (error) {
-				hideLoading();
-				addMessage('assistant', 'Xin lỗi, đã có lỗi xảy ra. Vui lòng thử lại sau.');
-				console.error('Error:', error);
-			}
-		}
+      // Load history on page load and when starting new chat
+      loadHistory();
+      // Clear history button
+      document.getElementById('clearHistory')?.addEventListener('click', async ()=>{
+        const btn = document.getElementById('clearHistory');
+        btn.disabled = true; btn.textContent = 'Đang xóa…';
+        try{
+          await fetch(`/api/conversations/${session}`, { method:'DELETE' });
+          await loadHistory();
+        } finally { btn.disabled=false; btn.textContent='Xóa'; }
+      });
 
-		function updateChatList(userMessage, assistantMessage) {
-			const chatList = document.getElementById('chatList');
-			const chatItem = document.createElement('div');
-			chatItem.className = 'chat-item';
-			
-			const title = userMessage.length > 30 ? userMessage.substring(0, 30) + '...' : userMessage;
-			const preview = assistantMessage ? assistantMessage.substring(0, 50) + '...' : 'Đang xử lý...';
-			
-			chatItem.innerHTML = `
-				<div class="chat-item-title">${title}</div>
-				<div class="chat-item-preview">${preview}</div>
-			`;
-			
-			// Add to top of list
-			chatList.insertBefore(chatItem, chatList.firstChild);
-		}
+      // Timeline helpers
+      const stepsEls = Array.from(document.querySelectorAll('#timelineSteps .tl-step'));
+      function setStepStatus(step, status){
+        const el = stepsEls.find(x=>x.dataset.step===step);
+        if(!el) return; el.classList.remove('pending','active','done','error'); el.classList.add(status);
+      }
+      function resetTimeline(){ stepsEls.forEach(el=>{ el.classList.remove('active','done','error'); el.classList.add('pending'); }); }
 
-		// Event listeners
-		sendButton.addEventListener('click', sendMessage);
-		messageInput.addEventListener('keydown', (e) => {
-			if (e.key === 'Enter' && !e.shiftKey) {
-				e.preventDefault();
-				sendMessage();
-			}
-		});
+      function createMessage(role, html) {
+        document.getElementById('emptyState')?.remove();
+        const tmpl = document.getElementById('msgTemplate').content.cloneNode(true);
+        const row = tmpl.querySelector('.msg');
+        const avatar = row.firstElementChild;
+        const article = row.querySelector('article');
+        const cites = row.querySelector('[data-citations]');
+        const btnCopy = row.querySelector('.btn-copy');
+        const btnRegen = row.querySelector('.btn-regenerate');
+        const actions = row.querySelector('.mt-2.flex');
+        const btnExpand = document.createElement('button');
+        btnExpand.className = 'btn-expand px-2 py-1 rounded-md bg-gray-100 hover:bg-gray-200 text-gray-800 dark:bg-gray-800 dark:hover:bg-gray-700 dark:text-gray-200 text-xs';
+        btnExpand.textContent = 'Mở rộng (đầy đủ)';
+        btnExpand.style.display = 'none';
+        actions.appendChild(btnExpand);
+        if (role === 'user') {
+          row.classList.add('justify-end');
+          avatar.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16.5 7.5a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM4.5 21a8.25 8.25 0 1115 0v.75H4.5V21z"/></svg>';
+        } else {
+          avatar.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.5v15m7.5-7.5h-15"/></svg>';
+          btnRegen.addEventListener('click', ()=>{ if(!lastUserQuery) return; sendMessage(lastUserQuery, true); });
+        }
+        article.innerHTML = html || '';
+        wrap.appendChild(row);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        btnCopy.addEventListener('click', () => {
+          navigator.clipboard.writeText(article.innerText);
+          btnCopy.textContent = 'Copied'; setTimeout(()=>btnCopy.textContent='Copy', 1200);
+        });
+        return { row, article, cites, btnRegen, btnExpand };
+      }
 
-		// Focus input on load
-		messageInput.focus();
+      function renderMarkdown(el, text) {
+        el.innerHTML = marked.parse(text || '');
+        el.querySelectorAll('pre').forEach(pre => {
+          const btn = document.createElement('button');
+          btn.textContent = 'Copy'; btn.className = 'copy-btn rounded-md px-2 py-1 bg-gray-700 text-gray-100 hover:bg-gray-600';
+          btn.onclick = () => { navigator.clipboard.writeText(pre.innerText); btn.textContent='Copied'; setTimeout(()=>btn.textContent='Copy',1000); };
+          pre.appendChild(btn);
+        });
+      }
 
-		// Add some sample chat items functionality
-		document.querySelectorAll('.chat-item').forEach(item => {
-			item.addEventListener('click', () => {
-				// This could be expanded to load previous conversations
-				console.log('Chat item clicked:', item.querySelector('.chat-item-title').textContent);
-			});
-		});
-	</script>
-</body>
+      // Scroll to bottom button
+      const toBottom = document.getElementById('toBottom');
+      messagesEl.addEventListener('scroll', () => {
+        const atBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 80;
+        toBottom.classList.toggle('hidden', atBottom);
+      });
+      toBottom.onclick = () => messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: 'smooth' });
+
+      // Form
+      const promptEl = document.getElementById('prompt');
+      const stopBtn = document.getElementById('stopBtn');
+      promptEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('chatForm').requestSubmit(); }
+      });
+      promptEl.addEventListener('input', ()=>{ promptEl.style.height='auto'; promptEl.style.height=promptEl.scrollHeight+'px'; });
+
+      document.getElementById('chatForm').addEventListener('submit', async (e) => {
+        e.preventDefault(); const q = promptEl.value.trim(); if (!q || sending) return; promptEl.value=''; promptEl.style.height='auto';
+        await sendMessage(q, false);
+      });
+
+      async function sendMessage(q, isRegenerate, maxOverride){
+        sending = true; statusEl.textContent = 'Đang soạn…'; tokenInfo.classList.remove('hidden'); tokenInfo.textContent = ''; resetTimeline(); lastUserQuery = q;
+        const sendBtn = document.getElementById('sendBtn'); const spinner = document.getElementById('spinner'); const sendIcon = document.getElementById('sendIcon');
+        if (sendBtn) sendBtn.disabled = true; spinner?.classList.remove('hidden'); sendIcon?.classList.add('hidden');
+        const u = createMessage('user', marked.parseInline(q));
+        const a = createMessage('assistant', '<span class="text-gray-400">Đang tạo trả lời…</span>');
+
+        controller = new AbortController(); stopBtn.classList.remove('hidden');
+        stopBtn.onclick = () => { controller.abort(); stopBtn.classList.add('hidden'); };
+
+        let partial = ''; let tokenCount = 0; const model = (document.getElementById('modelSel')?.value) || '';
+        const max_words = parseInt(maxOverride || (document.getElementById('lenSel')?.value) || '160', 10);
+        try{
+          const resp = await fetch('/api/chat-stream', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ message:q, session, model, max_words }), signal: controller.signal });
+          const reader = resp.body.getReader(); const decoder = new TextDecoder();
+          while(true){ const {value, done} = await reader.read(); if (done) break; const chunk = decoder.decode(value, {stream:true});
+            const lines = chunk.split('\n').map(l=>l.trim()).filter(Boolean);
+            for(const line of lines){ let obj=null; try{ obj=JSON.parse(line); }catch(e){ try{ obj=JSON.parse(line.replace(/'/g,'"')); }catch(_){} }
+              if(!obj) continue; const ev=(obj.event||'').toLowerCase(); const d=obj.data||{};
+              // Timeline mapping
+              const node = (d.name || d.node || d.id || '').toString().toLowerCase();
+              if (ev.includes('node') && ev.includes('start') && node){ setStepStatus(node, 'active'); }
+              if (ev.includes('node') && ev.includes('end') && node){ setStepStatus(node, 'done'); }
+
+              // Tokens
+              const token = d?.chunk?.delta?.content || d?.chunk?.content || d?.chunk?.message?.content || d?.token || '';
+              if(token){ tokenCount += token.length; partial += token; renderMarkdown(a.article, partial); messagesEl.scrollTop = messagesEl.scrollHeight; tokenInfo.textContent = `Streaming · ${tokenCount} chars`; }
+            }
+          }
+        } catch(err){ a.article.innerHTML = `<span class='text-red-400'>Stream lỗi: ${err?.message||err}</span>`; }
+
+        try{
+          const finalResp = await fetch('/api/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ message:q, session, model, max_words }) }).then(r=>r.json());
+          const last = Array.isArray(finalResp.messages) ? finalResp.messages[finalResp.messages.length-1] : null;
+          const content = last ? last[1] : (partial || '(không có nội dung)');
+          const isExpanded = (max_words || 0) >= 300;
+          const decorated = isExpanded ? content : `**TL;DR**: ${content}`;
+          renderMarkdown(a.article, decorated);
+          a.btnRegen.classList.remove('hidden');
+          if (!isExpanded) {
+            a.btnExpand.style.display = '';
+            a.btnExpand.onclick = () => { a.btnExpand.style.display='none'; sendMessage(q, true, 340); };
+          }
+          const cits = finalResp.citations || []; if (cits.length) { const frag = document.createDocumentFragment(); cits.slice(0,10).forEach((c,i)=>{ const div=document.createElement('div'); div.innerHTML = `<span class='inline-flex items-center justify-center w-5 h-5 mr-2 rounded-full bg-gray-700 text-gray-200'>${i+1}</span>
+            <a class='text-emerald-400 hover:underline' href='${c.url}' target='_blank' rel='noopener'>${c.title||c.url}</a> <span class='text-gray-500 ml-1'>(${c.source||'src'})</span>`; frag.appendChild(div); }); a.cites.appendChild(frag); }
+          // Mark synthesize done in case not captured
+          setStepStatus('synthesize', 'done');
+        } finally { sending=false; statusEl.textContent='Rảnh'; tokenInfo.classList.add('hidden'); stopBtn.classList.add('hidden'); controller=null; if (sendBtn) sendBtn.disabled=false; spinner?.classList.add('hidden'); sendIcon?.classList.remove('hidden'); 
+        // Reload history after sending message
+        setTimeout(loadHistory, 1000);
+        }
+      }
+    </script>
+  </body>
 </html>

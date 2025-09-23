@@ -1,56 +1,40 @@
 """
-JSON-based memory store for conversation history.
+Memory management utilities for Health Research Assistant.
+
+This module provides:
+- Checkpointer: Uses official langgraph-checkpoint-sqlite package for graph state persistence
+- LTM (Long-Term Memory): Custom SQLite helper for user profiles and conversation history
 """
-import json
 import os
-from typing import List, Dict
+import sqlite3
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
+from .ltm_sqlite import upsert_profile, read_profile, add_collection_note, fetch_collection
 
+DB_PATH = os.getenv("MEMORY_DB", ".memory/graph_memory.db")
+os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
 
-class JsonMemoryStore:
-    """Simple JSON-based memory store for conversation history."""
+def get_checkpointer(async_mode: bool = False):
+    """
+    Get appropriate checkpointer for LangGraph state persistence.
     
-    def __init__(self, base_path: str = ".memory") -> None:
-        self.base_path = base_path
-        os.makedirs(self.base_path, exist_ok=True)
-    
-    def _get_path(self, session: str) -> str:
-        """Get the file path for a session."""
-        return os.path.join(self.base_path, f"{session}.json")
-    
-    def load(self, session: str) -> List[Dict]:
-        """
-        Load conversation history for a session.
+    Args:
+        async_mode: Whether to return async checkpointer for async operations
         
-        Args:
-            session: Session identifier
-            
-        Returns:
-            List of conversation turns
-        """
-        path = self._get_path(session)
-        if not os.path.exists(path):
-            return []
-        
-        try:
-            with open(path, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except (json.JSONDecodeError, IOError):
-            return []
-    
-    def append(self, session: str, role: str, content: str) -> None:
-        """
-        Append a new message to the conversation history.
-        
-        Args:
-            session: Session identifier
-            role: Message role (user/assistant)
-            content: Message content
-        """
-        history = self.load(session)
-        history.append({"role": role, "content": content})
-        
-        try:
-            with open(self._get_path(session), "w", encoding="utf-8") as f:
-                json.dump(history, f, ensure_ascii=False, indent=2)
-        except IOError as e:
-            print(f"Warning: Failed to save memory: {e}")
+    Returns:
+        SqliteSaver or AsyncSqliteSaver instance for state persistence
+    """
+    if async_mode:
+        # Return the async context manager for AsyncSqliteSaver
+        # The graph will handle the async context properly
+        return AsyncSqliteSaver.from_conn_string(DB_PATH)
+    else:
+        # Use regular SqliteSaver for sync operations
+        conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+        return SqliteSaver(conn)
+
+# Re-export LTM APIs for use in processing nodes
+__all__ = [
+    "get_checkpointer",
+    "upsert_profile", "read_profile", "add_collection_note", "fetch_collection"
+]

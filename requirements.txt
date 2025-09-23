@@ -13,7 +13,7 @@ pydantic-settings>=2.0.0
 # Web search and scraping
 ddgs==9.5.5
 beautifulsoup4>=4.12
-lxml==4.9.4
+lxml==5.2.2
 httpx>=0.27
 
 # Medical literature search

@@ -51,7 +51,7 @@ DEFAULT_MAX_WORDS=160
 
 ## 🖥️ Run
 
-### Web/API (FastAPI)
+### Web/API (FastAPI) (Recommend)
 
 ```bash
 # Development (autoreload)

@@ -1,10 +1,15 @@
 {
+	"$schema": "https://openapi.vercel.sh/vercel.json",
 	"version": 2,
 	"functions": {
-	  "api/**/*.py": { "runtime": "@vercel/python" }
+	  "api/*.py": {
+		"maxDuration": 30,
+		"memory": 1024
+	  }
 	},
 	"routes": [
-	  { "src": "^/api/(chat|health)$", "dest": "/api/chat.py" },
+	  { "src": "^/api/health$", "dest": "api/chat.py" },
+	  { "src": "^/api/chat$", "dest": "api/chat.py" },
 	  { "src": "/(.*)", "dest": "/public/index.html" }
 	]
   }
